@@ -1,8 +1,8 @@
+#if URLSession
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
 import SmallestAIAPI
-import SmallestAIAPIURLSession
 import Testing
 
 struct URLSessionFactoryTests {
@@ -81,3 +81,4 @@ private struct TokenResponse: ClientMiddleware {
         )
     }
 }
+#endif

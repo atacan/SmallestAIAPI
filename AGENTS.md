@@ -7,18 +7,16 @@ make regenerate
 As this is a Swift package, you can find the code of the Swift package dependencies in the ".build/checkouts/" directory. Look at that folder when you need to understand how to use the code from the Swift package dependencies.
 
 
-The HTTP package exposes four products: SmallestAIAPITypes (models), SmallestAIAPI
-(core client and shared authentication), SmallestAIAPIURLSession, and
-SmallestAIAPIAsyncHTTPClient. Keep core independent of concrete transports. The
-current resolved dependencies require Swift 6.2+, verified here with Swift 6.4;
-the root tools-version alone does not represent dependency compiler requirements.
+The HTTP package exposes two products: SmallestAIAPITypes (models) and SmallestAIAPI
+(client, shared authentication, and trait-gated transport factories), with package traits
+`URLSession` (default) and `AsyncHTTPClient` (opt-in). Keep transport imports guarded by
+`#if URLSession` / `#if AsyncHTTPClient` and out of Types. Verified here with Swift 6.4.
 
-URLSession example:
+URLSession example (default trait):
 
 ```swift
 import SmallestAIAPI
 import SmallestAIAPITypes
-import SmallestAIAPIURLSession
 
 let client = Client.urlSession(
     serverURL: try Servers.Server1.url(),
@@ -26,12 +24,11 @@ let client = Client.urlSession(
 )
 ```
 
-AsyncHTTPClient example (declare NIOCore directly when using timeouts):
+AsyncHTTPClient example (enable the `AsyncHTTPClient` trait; declare NIOCore directly when using timeouts):
 
 ```swift
 import SmallestAIAPI
 import SmallestAIAPITypes
-import SmallestAIAPIAsyncHTTPClient
 import NIOCore
 
 let client = Client.asyncHTTPClient(
@@ -54,7 +51,7 @@ After dependency changes run `swift package resolve`, then `make regenerate`,
 `swift build`, and the offline suites:
 
 ```sh
-swift test --filter 'AuthenticationTests|FactoryTests|ResponseDecodingTests|RequestSerializationTests'
+swift test --enable-all-traits --filter 'AuthenticationTests|FactoryTests|ResponseDecodingTests|RequestSerializationTests'
 ```
 
 Live tests load credentials only with explicit RUN_LIVE_TESTS=1. Do not run them
