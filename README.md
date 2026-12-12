@@ -3,21 +3,20 @@
 Swift package generated from `original_openapi.json` using
 [swift-openapi-bootstrapper](https://github.com/atacan/swift-package-generator-based-on-openapi).
 
-The package provides four libraries: `SmallestAIAPITypes` for API models,
-`SmallestAIAPI` for the transport-independent client and shared authentication,
-`SmallestAIAPIURLSession` for Foundation URLSession, and
-`SmallestAIAPIAsyncHTTPClient` for Swift server applications. Platform settings
-remain macOS 13, iOS 16, tvOS 16, and watchOS 9 or later.
+The package provides two libraries (`SmallestAIAPITypes` for API models and
+`SmallestAIAPI` for the client, shared authentication, and trait-gated transport
+factories) and two package traits:
 
-The current resolved dependencies require **Swift 6.2 or later**, even though the
-root manifest retains its Swift 5.9 tools-version. AsyncHTTPClient 1.36.2 and
-several transitive dependencies declare tools-version 6.2. Migration was verified
-with Apple Swift 6.4 on macOS; Swift 6.2 itself and other platforms were not tested.
+- `URLSession` (**enabled by default**): adds `Client.urlSession(...)` via `swift-openapi-urlsession` with no SwiftNIO dependency.
+- `AsyncHTTPClient` (opt-in): adds `Client.asyncHTTPClient(...)` via `swift-openapi-async-http-client` (SwiftNIO). Enable via `.package(..., traits: ["AsyncHTTPClient"])` or `traits: [.defaults, "AsyncHTTPClient"]`.
+- Pass `traits: []` for a custom `ClientTransport` with zero transport dependencies.
+
+Platform settings remain macOS 13, iOS 16, tvOS 16, and watchOS 9 or later. The manifest
+uses `swift-tools-version: 6.1`; verified with Apple Swift 6.4 on macOS.
 
 ```swift
 import SmallestAIAPI
 import SmallestAIAPITypes
-import SmallestAIAPIURLSession
 
 let client = Client.urlSession(
     serverURL: try Servers.Server1.url(),
@@ -25,13 +24,12 @@ let client = Client.urlSession(
 )
 ```
 
-For AsyncHTTPClient, import its convenience module. Import NIOCore and declare it
-as a direct target dependency when using timeout values:
+For AsyncHTTPClient, enable the `AsyncHTTPClient` package trait. Import `NIOCore` and
+declare it as a direct target dependency when using timeout values:
 
 ```swift
 import SmallestAIAPI
 import SmallestAIAPITypes
-import SmallestAIAPIAsyncHTTPClient
 import NIOCore
 
 let client = Client.asyncHTTPClient(
@@ -67,7 +65,7 @@ the caller.
 make regenerate # Transform the original specification and generate Swift sources (requires uv)
 make generate   # Generate Swift sources from the transformed openapi.json
 swift build
-swift test --filter 'AuthenticationTests|FactoryTests|ResponseDecodingTests|RequestSerializationTests'
+swift test --enable-all-traits --filter 'AuthenticationTests|FactoryTests|ResponseDecodingTests|RequestSerializationTests'
 ```
 
 Keep `original_openapi.json` as the source specification. Add manual schema fixes
@@ -160,7 +158,7 @@ verification with:
 
 ```sh
 swift build
-swift test --filter 'AuthenticationTests|FactoryTests|ResponseDecodingTests|RequestSerializationTests'
+swift test --enable-all-traits --filter 'AuthenticationTests|FactoryTests|ResponseDecodingTests|RequestSerializationTests'
 ```
 
 ## Live transcription example

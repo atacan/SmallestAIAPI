@@ -1,8 +1,8 @@
+#if AsyncHTTPClient
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
 import SmallestAIAPI
-import SmallestAIAPIAsyncHTTPClient
 import Testing
 
 struct AsyncHTTPClientFactoryTests {
@@ -81,3 +81,4 @@ private struct TokenResponse: ClientMiddleware {
         )
     }
 }
+#endif
